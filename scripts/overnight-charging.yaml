@@ -1,0 +1,40 @@
+title: Raat bhar charging ki asli galti (80% limit kahan hai?)
+status: approved
+voice: hi_IN-rohan-medium
+accent: "#22D3A6"
+speed: 1.05
+scenes:
+  - visual: {type: title, text: "Overcharge? Nahi hota!"}
+    lines:
+      - say: "रात भर चार्जिंग से फ़ोन ओवरचार्ज नहीं होता। असली गलती ये है।"
+        show: "Raat bhar charging se phone overcharge nahi hota. Asli galti yeh hai."
+  - visual: {type: battery, from: 20, to: 100, label: "Garmi + ghanton tak 100%"}
+    lines:
+      - say: "फ़ोन का गरम होना, और घंटों तक सौ परसेंट पर रहना।"
+        show: "Phone ka garam hona, aur ghanton tak 100% par rehna."
+      - say: "इससे बैटरी धीरे धीरे पुरानी होती है।"
+        show: "Isse battery dheere dheere purani hoti hai."
+  - visual: {type: stat, value: "80%", label: "Charge limit"}
+    lines:
+      - say: "इलाज है, अस्सी परसेंट लिमिट। लेकिन ये हर फ़ोन में नहीं होती।"
+        show: "Ilaaj hai, 80% limit. Lekin yeh har phone mein nahi hoti."
+  - visual: {type: settings, brand: "Samsung", path: ["Settings", "Battery", "Battery protection"], option: "Maximum 80%"}
+    lines:
+      - say: "सैमसंग में, बैटरी, फिर बैटरी प्रोटेक्शन।"
+        show: "Samsung mein, Battery, phir Battery protection."
+  - visual: {type: settings, brand: "Pixel 6a+", path: ["Settings", "Battery", "Battery health", "Charging optimization"], option: "Limit to 80%"}
+    lines:
+      - say: "पिक्सल में, बैटरी हेल्थ, फिर चार्जिंग ऑप्टिमाइज़ेशन।"
+        show: "Pixel mein, Battery health, phir Charging optimization."
+  - visual: {type: settings, brand: "iPhone 15+", path: ["Settings", "Battery", "Charging"], option: "Charge Limit 80%"}
+    lines:
+      - say: "आईफ़ोन फ़िफ़्टीन या नए में, बैटरी, फिर चार्जिंग।"
+        show: "iPhone 15 ya naye mein, Battery, phir Charging."
+  - visual: {type: title, text: "Takiye ke neeche? Kabhi nahi!"}
+    lines:
+      - say: "और फ़ोन को तकिये के नीचे कभी चार्ज मत करो।"
+        show: "Aur phone ko takiye ke neeche kabhi charge mat karo."
+  - visual: {type: title, text: "vivo, Oppo, Realme walo?"}
+    lines:
+      - say: "वीवो, ओप्पो, रियलमी वालो, आपके फ़ोन में ये लिमिट है? कमेंट करो!"
+        show: "vivo, Oppo, Realme walo, aapke phone mein yeh limit hai? Comment karo!"

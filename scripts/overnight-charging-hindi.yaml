@@ -1,0 +1,41 @@
+title: रात भर चार्जिंग की असली गलती (80% लिमिट कहाँ है?)
+status: draft
+voice: supertonic-M1
+accent: "#22D3A6"
+speed: 0.9
+pause: 1.8
+scenes:
+  - visual: {type: scene, file: bedside-charging, text: "ओवरचार्ज? नहीं होता!"}
+    lines:
+      - say: "रात भर चार्जिंग से फ़ोन ओवरचार्ज नहीं होता। असली गलती कुछ और है।"
+        show: "रात भर चार्जिंग से फ़ोन ओवरचार्ज नहीं होता। असली गलती कुछ और है।"
+  - visual: {type: battery, from: 20, to: 100, label: "गर्मी + घंटों तक 100%"}
+    lines:
+      - say: "फ़ोन का गर्म होना, और घंटों तक सौ परसेंट पर रहना।"
+        show: "फ़ोन का गर्म होना, और घंटों तक 100% पर रहना।"
+      - say: "इससे बैटरी धीरे धीरे कमज़ोर होती है।"
+        show: "इससे बैटरी धीरे धीरे कमज़ोर होती है।"
+  - visual: {type: stat, value: "80%", label: "चार्जिंग लिमिट"}
+    lines:
+      - say: "इसका उपाय है, अस्सी परसेंट की लिमिट। लेकिन ये हर फ़ोन में नहीं मिलती।"
+        show: "इसका उपाय है, 80% की लिमिट। लेकिन ये हर फ़ोन में नहीं मिलती।"
+  - visual: {type: settings, brand: "Samsung", path: ["Settings", "Battery", "Battery protection"], option: "Maximum 80%"}
+    lines:
+      - say: "सैमसंग में, बैटरी, फिर बैटरी प्रोटेक्शन।"
+        show: "सैमसंग में, Battery, फिर Battery protection."
+  - visual: {type: settings, brand: "Pixel 6a+", path: ["Settings", "Battery", "Battery health", "Charging optimization"], option: "Limit to 80%"}
+    lines:
+      - say: "पिक्सल में, बैटरी हेल्थ, फिर चार्जिंग ऑप्टिमाइज़ेशन।"
+        show: "पिक्सल में, Battery health, फिर Charging optimization."
+  - visual: {type: settings, brand: "iPhone 15+", path: ["Settings", "Battery", "Charging"], option: "Charge Limit 80%"}
+    lines:
+      - say: "आईफ़ोन फ़िफ़्टीन या उससे नए में, बैटरी, फिर चार्जिंग।"
+        show: "iPhone 15 या उससे नए में, Battery, फिर Charging."
+  - visual: {type: scene, file: pillow-heat, text: "तकिये के नीचे? कभी नहीं!"}
+    lines:
+      - say: "और फ़ोन को तकिये के नीचे रखकर कभी चार्ज मत कीजिए।"
+        show: "और फ़ोन को तकिये के नीचे रखकर कभी चार्ज मत कीजिए।"
+  - visual: {type: title, text: "आपके फ़ोन में\nये लिमिट है?"}
+    lines:
+      - say: "वीवो, ओप्पो या रियलमी है? क्या उसमें ये लिमिट है? कमेंट में बताइए!"
+        show: "vivo, Oppo या Realme है? क्या उसमें ये लिमिट है? कमेंट में बताइए!"

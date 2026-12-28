@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A5C"/><stop offset="1" stop-color="#3A3F86"/></linearGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="screen"><stop offset="0" stop-color="#22D3A6" stop-opacity=".55"/><stop offset="1" stop-color="#22D3A6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A3C"/><stop offset="1" stop-color="#5F3B28"/></linearGradient>
+    <clipPath id="pane"><rect x="106" y="56" width="308" height="268" rx="10"/></clipPath>
+  </defs>
+<rect width="1080" height="1920" fill="#1D2650"/><rect y="1080" width="1080" height="840" fill="#141A38"/><ellipse cx="560" cy="1215" rx="560" ry="80" fill="#2B3568"/><g transform="translate(-44 400) scale(1.1)">
+  <!-- room -->
+  
+  <!-- window -->
+  <rect x="90" y="40" width="340" height="300" rx="20" fill="#E8ECF8"/>
+  <g clip-path="url(#pane)">
+    <rect x="106" y="56" width="308" height="268" fill="url(#sky)"/>
+    <path d="M318 88A46 46 0 1 0 374 146A40 40 0 0 1 318 88Z" fill="#FFF3C9"/>
+    <g fill="#fff">
+      <circle data-pulse=".25,1,1.7" cx="150" cy="100" r="5"/><circle data-pulse=".2,1,2.3" cx="212" cy="150" r="4"/>
+      <circle data-pulse=".3,1,1.3" cx="238" cy="86" r="4"/><circle data-pulse=".2,1,2" cx="160" cy="210" r="4"/><circle data-pulse=".3,1,2.7" cx="370" cy="228" r="5"/>
+    </g>
+    <path d="M106 324V272h44v-32h46v44h50v-60h52v44h46v-26h70v82Z" fill="#141B3D"/>
+  </g>
+  <path d="M260 56V324M106 190H414" stroke="#E8ECF8" stroke-width="12"/>
+  <!-- bed -->
+  <path d="M40 330h34a30 30 0 0 1 30 30v330H40Z" fill="#6B4430"/>
+  <rect x="40" y="560" width="430" height="120" fill="#3E4C8F"/>
+  <rect x="40" y="520" width="440" height="66" rx="30" fill="#5B6CC0"/>
+  <path d="M96 470q-6-50 48-50h190q56 0 50 52q8 56-50 56H146q-58 0-50-58Z" fill="#F1F3FB"/>
+  <path d="M128 492q96 24 226-2" stroke="#C9D0EA" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- wall socket and cable -->
+  <rect x="930" y="392" width="78" height="96" rx="16" fill="#E8ECF8"/><circle cx="956" cy="428" r="7" fill="#56608A"/><circle cx="982" cy="428" r="7" fill="#56608A"/>
+  <rect x="938" y="440" width="62" height="54" rx="12" fill="#fff"/>
+  <path id="cable" d="M969 494C969 580 880 540 836 540C770 540 731 560 731 524" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path data-flow="60,0.7" d="M969 494C969 580 880 540 836 540C770 540 731 560 731 524" stroke="#22D3A6" stroke-width="11" stroke-dasharray="18 42" fill="none" stroke-linecap="round"/>
+  <!-- nightstand -->
+  <rect x="520" y="550" width="400" height="34" rx="12" fill="#A66E4A"/>
+  <rect x="544" y="584" width="352" height="126" fill="url(#wood)"/><rect x="572" y="606" width="296" height="80" rx="10" fill="#75492F"/><circle cx="720" cy="646" r="11" fill="#E9C27F"/>
+  <!-- lamp -->
+  <circle cx="586" cy="350" r="190" fill="url(#lamp)"/>
+  <path d="M586 400V536" stroke="#D9DFF2" stroke-width="12"/><rect x="546" y="532" width="80" height="18" rx="9" fill="#D9DFF2"/>
+  <path d="M550 300h72l34 104H516Z" fill="#FFD98A"/>
+  <!-- phone -->
+  <ellipse data-pulse=".45,1,1.6" cx="731" cy="370" rx="210" ry="250" fill="url(#screen)"/>
+  <rect x="646" y="198" width="170" height="336" rx="30" fill="#0B0F1E" stroke="#AEB8D6" stroke-width="8"/>
+  <rect x="660" y="212" width="142" height="308" rx="18" fill="#10283A"/><rect x="708" y="222" width="46" height="9" rx="4" fill="#0B0F1E"/>
+  <rect x="712" y="262" width="38" height="12" rx="5" fill="#AEB8D6"/><rect x="691" y="274" width="80" height="136" rx="16" fill="none" stroke="#AEB8D6" stroke-width="7"/>
+  <rect x="701" y="284" width="60" height="116" rx="8" fill="#22D3A6"/>
+  <path data-pulse=".35,1,1.2" d="M738 298 714 348H730L722 386 750 334H733Z" fill="#fff"/>
+  <text x="731" y="470" font-family="Poppins" font-weight="800" font-size="44" fill="#fff" text-anchor="middle">100%</text>
+</g><g data-move="420,0,0,16" opacity=".16"><path d="M620 480h230a46 46 0 0 0 0-92a72 72 0 0 0-136-24a56 56 0 0 0-94 116Z" fill="#AEB8D6"/></g><g data-move="560,0,0,16" opacity=".16"><path d="M-60 1500h230a46 46 0 0 0 0-92a72 72 0 0 0-136-24a56 56 0 0 0-94 116Z" fill="#AEB8D6"/></g><g data-move="-520,0,0,16" opacity=".16"><path d="M700 1640h230a46 46 0 0 0 0-92a72 72 0 0 0-136-24a56 56 0 0 0-94 116Z" fill="#AEB8D6"/></g><g data-in="0+0.2,pop" data-out="0+3.4" data-at="540 250"><rect x="220.0" y="180.0" width="640" height="140" rx="70.0" fill="#FFD34D"/><text x="540" y="275.9" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="74" fill="#0B0F1E" >रात भर चार्जिंग?</text></g><g data-in="0+3.5,pop" data-at="540 250" data-out="1+0"><rect x="130" y="170" width="820" height="150" rx="75" fill="#2BE0B0"/><path d="M200 246l32 34 58-70" stroke="#0B0F1E" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="610" y="272" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="72" fill="#0B0F1E" >ओवरचार्ज नहीं होता</text></g><g data-in="1+0.9,pop" data-at="540 250"><rect x="130" y="170" width="820" height="150" rx="75" fill="#FF5C4D"/><text x="610" y="272" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="72" fill="#fff" >घंटों तक 100% पर</text><circle cx="232" cy="245" r="50" fill="#fff"/><path data-spin="6,232,245" d="M232 245V218" stroke="#0B0F1E" stroke-width="11" stroke-linecap="round"/><path data-spin="0.9,232,245" d="M232 245V208" stroke="#FF5C4D" stroke-width="8" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 760">
+  <defs>
+    <radialGradient id="heat"><stop offset="0" stop-color="#FF5A3C" stop-opacity=".95"/><stop offset=".5" stop-color="#FF7A3C" stop-opacity=".4"/><stop offset="1" stop-color="#FF7A3C" stop-opacity="0"/></radialGradient>
+    <linearGradient id="pillow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FD"/><stop offset="1" stop-color="#C3CBE8"/></linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A1D1D"/><stop offset="1" stop-color="#FF6A3C"/></linearGradient>
+    <clipPath id="onpillow"><path d="M170 330q-14-66 60-58q300-34 560 0q82-8 66 62q26 100 0 196q14 66-66 56q-270 30-560 0q-78 8-62-58q-24-98 2-198Z"/></clipPath>
+  </defs>
+  <rect x="40" y="0" width="1000" height="760" rx="48" fill="#1A2140"/>
+  <!-- headboard and mattress -->
+  <path d="M120 600V210q0-70 70-70H890q70 0 70 70V600Z" fill="#6B4430"/><path d="M160 600V228q0-48 48-48H872q48 0 48 48V600Z" fill="#83543A"/>
+  <path d="M40 570H1040V712a48 48 0 0 1-48 48H88a48 48 0 0 1-48-48Z" fill="#5B6CC0"/><path d="M40 570H1040V616H40Z" fill="#7485D6"/>
+  <!-- heat -->
+  <ellipse data-pulse=".55,1,1.1" cx="560" cy="540" rx="480" ry="230" fill="url(#heat)"/>
+  <g stroke="#FF8A4C" stroke-width="16" fill="none" stroke-linecap="round">
+    <path data-rise="70,1.8,0" d="M330 270q-30-34 0-68t0-68"/><path data-rise="70,1.8,.6" d="M540 250q-30-34 0-68t0-68"/><path data-rise="70,1.8,1.2" d="M750 270q-30-34 0-68t0-68"/>
+  </g>
+  <!-- phone sticking out from under the pillow -->
+  <g transform="translate(0 46) rotate(5 640 590)">
+    <rect x="420" y="528" width="500" height="112" rx="30" fill="#0B0F1E" stroke="#AEB8D6" stroke-width="8"/>
+    <rect x="436" y="542" width="468" height="84" rx="18" fill="url(#hot)"/>
+    <path d="M920 584H1040" stroke="#fff" stroke-width="12"/><rect x="916" y="566" width="42" height="36" rx="8" fill="#fff"/>
+  </g>
+  <!-- pillow -->
+  <path d="M170 330q-14-66 60-58q300-34 560 0q82-8 66 62q26 100 0 196q14 66-66 56q-270 30-560 0q-78 8-62-58q-24-98 2-198Z" fill="url(#pillow)"/>
+  <path d="M226 324q36 24 48 62M806 324q-36 24-46 62M224 536q40-18 54-52M806 536q-36-18-48-50" stroke="#A9B4DA" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <g clip-path="url(#onpillow)"><ellipse data-pulse=".45,.95,1.1" cx="690" cy="610" rx="400" ry="170" fill="url(#heat)"/></g>
+  <!-- warning -->
+  <g data-pulse=".6,1,.9">
+    <path d="M512 322 618 500q12 22-12 24H418q-24-2-12-24Z" fill="#FF4D3D" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M512 384V448" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="512" cy="484" r="12" fill="#fff"/>
+  </g>
+</svg>

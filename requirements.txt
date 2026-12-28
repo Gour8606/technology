@@ -1,0 +1,7 @@
+piper-tts>=1.9
+Pillow>=13
+imageio-ffmpeg>=0.8
+numpy>=2.5
+PyYAML>=6
+supertonic>=1.3.1
+resvg-py>=0.6
