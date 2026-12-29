@@ -6,45 +6,76 @@ speed: 0.97
 pace: 5.4
 pause: 1.0
 music: true
+facts:
+  - claim: "Stored for 1 year at 25°C, a lithium-ion battery at 40% charge keeps about 96% (loses 4%); at 100% charge it keeps about 80% (loses 20%)"
+    source: "https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries"
+    checked: 2026-12-29
+    estimate: true
+  - claim: "Stored for 1 year at 40°C and 100% charge, it keeps about 65% (loses 35%)"
+    source: "https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries"
+    checked: 2026-12-29
+    estimate: true
+  - claim: "Charging must stop when a lithium-ion battery is full, so a phone left plugged in overnight does not overcharge"
+    source: "https://batteryuniversity.com/article/bu-409-charging-lithium-ion"
+    checked: 2026-12-29
+  - claim: "Do not cover a phone with a pillow or blanket while it charges; keep it ventilated"
+    source: "https://support.apple.com/guide/iphone/important-safety-information-iph301fc905/ios"
+    checked: 2026-12-29
+  - claim: "Some cases trap heat while charging; if the phone gets hot, take the case off"
+    source: "https://www.apple.com/batteries/maximizing-performance/"
+    checked: 2026-12-29
+  - claim: "Samsung: Settings > Battery > Battery protection > Maximum stops charging at 80%"
+    source: "https://www.samsung.com/sg/support/mobile-devices/galaxy-battery-protection-feature-in-one-ui-6-1/"
+    checked: 2026-12-29
+  - claim: "Pixel 6a and later: Settings > Battery > Battery health > Charging optimization > Limit to 80%"
+    source: "https://support.google.com/pixelphone/answer/6090612?hl=en"
+    checked: 2026-12-29
+  - claim: "iPhone 15 and later: Settings > Battery > Charging, then a charge limit from 80%"
+    source: "https://support.apple.com/en-us/108055"
+    checked: 2026-12-29
 scenes:
   - visual: {type: scene, file: battery-year}
-    take: 5
+    take: 1
     lines:
-      - {say: "ये दोनों बैटरी बिल्कुल एक जैसी थीं।", show: "ये दोनों बैटरी बिल्कुल एक जैसी थीं।"}
-      - {say: "एक साल बाद, इसकी सिर्फ़ चार परसेंट क्षमता घटी।", show: "1 साल बाद, इसकी सिर्फ़ 4% क्षमता घटी।", beat: 0.28}
-      - {say: "और इसकी? पूरे बीस परसेंट!", show: "और इसकी? पूरे 20%!"}
+      - {say: "इस बैटरी की बीस परसेंट क्षमता, एक साल में गायब!", show: "इस बैटरी की 20% क्षमता, 1 साल में गायब!"}
+      - {say: "बिल्कुल ऐसी ही दूसरी की? सिर्फ़ चार परसेंट।", show: "बिल्कुल ऐसी ही दूसरी की? सिर्फ़ 4%।"}
   - visual: {type: scene, file: battery-difference}
     take: 7
     lines:
       - {say: "वजह? बस चार्ज।", show: "वजह? बस चार्ज।"}
       - {say: "ये वाली चालीस परसेंट पर रखी थी, और ये, पूरे सौ पर।", show: "ये वाली 40% पर रखी थी, और ये, पूरे 100% पर।"}
   - visual: {type: scene, file: battery-heat}
-    take: 42
+    enter: {type: iris, at: [810, 690]}
+    take: 2
     lines:
-      - {say: "और अगर गर्मी चालीस डिग्री हो,", show: "और अगर गर्मी 40°C हो,"}
-      - {say: "तो नुकसान, सीधा पैंतीस परसेंट!", show: "तो नुकसान, सीधा 35%!"}
+      - {say: "और चालीस डिग्री की गर्मी में?", show: "और 40°C की गर्मी में?"}
+      - {say: "सीधा पैंतीस परसेंट!", show: "सीधा 35%!"}
   - visual: {type: scene, file: night-charging}
-    take: 99
-    lines:
-      - {say: "अब सोचिए, आपका फ़ोन रात भर चार्जिंग पर है। ओवरचार्ज तो नहीं होगा,", show: "अब सोचिए, आपका फ़ोन रात भर चार्जिंग पर है। ओवरचार्ज तो नहीं होगा,"}
-      - {say: "लेकिन घंटों सौ परसेंट पर रह सकता है।", show: "लेकिन घंटों 100% पर रह सकता है।"}
-  - visual: {type: scene, file: pillow-trap}
+    enter: {type: iris, at: [420, 800]}
     take: 4
     lines:
-      - {say: "ऊपर से तकिये के नीचे रख दिया, तो गर्मी भी वहीं फँस गई।", show: "ऊपर से तकिये के नीचे रख दिया, तो गर्मी भी वहीं फँस गई।"}
+      - {say: "आपका फ़ोन भी रात भर चार्ज होता है? ओवरचार्ज नहीं होगा,", show: "आपका फ़ोन भी रात भर चार्ज होता है? ओवरचार्ज नहीं होगा,"}
+      - {say: "लेकिन घंटों सौ परसेंट पर रह सकता है।", show: "लेकिन घंटों 100% पर रह सकता है।"}
+  - visual: {type: scene, file: pillow-trap}
+    enter: {type: pan}
+    take: 1
+    lines:
+      - {say: "और तकिये के नीचे? गर्मी भी वहीं फँस जाती है।", show: "और तकिये के नीचे? गर्मी भी वहीं फँस जाती है।"}
   - visual: {type: scene, file: remove-cover}
-    take: 42
+    enter: {type: iris, at: [684, 1119]}
+    take: 1
     lines:
-      - {say: "तो करना क्या है?", show: "तो करना क्या है?", beat: 0.24}
-      - {say: "पहला, फ़ोन गर्म लगे, तो कवर हटा दीजिए।", show: "पहला, फ़ोन गर्म लगे, तो कवर हटा दीजिए।"}
+      - {say: "तो क्या करें? फ़ोन गर्म लगे, तो कवर हटा दीजिए।", show: "तो क्या करें? फ़ोन गर्म लगे, तो कवर हटा दीजिए।"}
   - visual: {type: scene, file: limit-80}
-    take: 21
+    enter: {type: grow, at: [372, 442, 336, 686]}
+    take: 2
     lines:
-      - {say: "दूसरा, सेटिंग्स में जाकर अस्सी परसेंट की लिमिट लगा दीजिए।", show: "दूसरा, सेटिंग्स में जाकर 80% की लिमिट लगा दीजिए।"}
-      - {say: "तरीका स्क्रीन पर है, स्क्रीनशॉट ले लीजिए।", show: "तरीका स्क्रीन पर है, स्क्रीनशॉट ले लीजिए।"}
+      - {say: "और सेटिंग्स में अस्सी परसेंट की लिमिट लगा दीजिए।", show: "और सेटिंग्स में 80% की लिमिट लगा दीजिए।"}
+      - {say: "स्क्रीनशॉट ले लीजिए।", show: "स्क्रीनशॉट ले लीजिए।"}
   - visual: {type: scene, file: comment-model}
-    take: 7
+    enter: {type: iris, at: [910, 987]}
+    take: 1
     pace: 5.2
     lines:
-      - {say: "वैसे, आपके फ़ोन में ये लिमिट है क्या?", show: "वैसे, आपके फ़ोन में ये लिमिट है क्या?"}
-      - {say: "मॉडल का नाम कमेंट में बताइए।", show: "मॉडल का नाम कमेंट में बताइए।"}
+      - {say: "आपके फ़ोन में ये लिमिट है?", show: "आपके फ़ोन में ये लिमिट है?"}
+      - {say: "मॉडल कमेंट में बताइए।", show: "मॉडल कमेंट में बताइए।"}

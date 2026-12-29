@@ -1,0 +1,42 @@
+title: Two identical batteries, 1 year later 🔋
+status: draft
+language: en
+voice: supertonic-M1
+accent: "#FFD34D"
+speed: 1.0
+pace: 4.7
+pause: 1.0
+music: true
+scenes:
+  - visual: {type: scene, file: battery-year-en}
+    lines:
+      - {say: "These two batteries were exactly the same.", show: "These two batteries were exactly the same."}
+      - {say: "One year later, this one had lost just four percent.", show: "1 year later, this one had lost just 4%.", beat: 0.28}
+      - {say: "And this one? Twenty percent!", show: "And this one? 20%!"}
+  - visual: {type: scene, file: battery-difference-en}
+    lines:
+      - {say: "The reason? Just the charge.", show: "The reason? Just the charge."}
+      - {say: "This one was kept at forty percent, and this one, at a full hundred.", show: "This one was kept at 40%, and this one, at a full 100%."}
+  - visual: {type: scene, file: battery-heat-en}
+    lines:
+      - {say: "And at forty degrees Celsius,", show: "And at 40°C,"}
+      - {say: "the loss jumps to thirty-five percent!", show: "the loss jumps to 35%!"}
+  - visual: {type: scene, file: night-charging-en}
+    lines:
+      - {say: "Now think about your phone, charging all night. It won't overcharge,", show: "Now think about your phone, charging all night. It won't overcharge,"}
+      - {say: "but it can sit at a hundred percent for hours.", show: "but it can sit at 100% for hours."}
+  - visual: {type: scene, file: pillow-trap-en}
+    lines:
+      - {say: "Slide it under a pillow, and the heat gets trapped too.", show: "Slide it under a pillow, and the heat gets trapped too."}
+  - visual: {type: scene, file: remove-cover-en}
+    lines:
+      - {say: "So what should you do?", show: "So what should you do?", beat: 0.24}
+      - {say: "First, if your phone feels hot, take the case off.", show: "First, if your phone feels hot, take the case off."}
+  - visual: {type: scene, file: limit-80-en}
+    lines:
+      - {say: "Second, go to settings, and set an eighty percent limit.", show: "Second, go to Settings, and set an 80% limit."}
+      - {say: "The steps are on screen, so take a screenshot.", show: "The steps are on screen, so take a screenshot."}
+  - visual: {type: scene, file: comment-model-en}
+    lines:
+      - {say: "So, does your phone have this limit?", show: "So, does your phone have this limit?"}
+      - {say: "Tell me your model in the comments.", show: "Tell me your model in the comments."}

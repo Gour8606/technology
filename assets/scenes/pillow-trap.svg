@@ -5,7 +5,7 @@
     <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A1D1D"/><stop offset="1" stop-color="#FF6A3C"/></linearGradient>
     <clipPath id="onpillow"><path d="M170 330q-14-66 60-58q300-34 560 0q82-8 66 62q26 100 0 196q14 66-66 56q-270 30-560 0q-78 8-62-58q-24-98 2-198Z"/></clipPath>
   </defs>
-<rect width="1080" height="1920" fill="#2A1530"/><rect y="1050" width="1080" height="870" fill="#5B6CC0"/><rect y="1050" width="1080" height="54" fill="#7485D6"/><g data-shake="5,0.3" transform="translate(-60 420) scale(1.11)">
+<rect width="1080" height="1920" fill="#2A1530"/><rect y="1050" width="1080" height="870" fill="#5B6CC0"/><rect y="1050" width="1080" height="54" fill="#7485D6"/><g data-squash="0.012,1.5,540,1090"><g data-shake="5,0.3" transform="translate(-60 420) scale(1.11)">
   <!-- headboard and mattress -->
   <path d="M120 600V210q0-70 70-70H890q70 0 70 70V600Z" fill="#6B4430"/><path d="M160 600V228q0-48 48-48H872q48 0 48 48V600Z" fill="#83543A"/>
   
@@ -29,5 +29,5 @@
     <path d="M512 322 618 500q12 22-12 24H418q-24-2-12-24Z" fill="#FF4D3D" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
     <path d="M512 384V448" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="512" cy="484" r="12" fill="#fff"/>
   </g>
-</g><g data-in="0+2.6,pop" data-at="540 260"><rect x="190" y="180" width="700" height="150" rx="75" fill="#FF5C4D"/><text x="540" y="282" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="78" fill="#fff" >गर्मी फँस गई!</text></g>
+</g></g><g data-in="0+1.7,pop" data-at="540 260"><rect x="190" y="180" width="700" height="150" rx="75" fill="#FF5C4D"/><text x="540" y="282" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="78" fill="#fff" >गर्मी फँस गई!</text></g>
 </svg>

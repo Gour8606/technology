@@ -3,3 +3,5 @@ voices/
 out/
 __pycache__/
 recordings/
+.venv-asr/
+models/

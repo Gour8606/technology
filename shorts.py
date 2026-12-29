@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Render a Hindi short from a YAML script.
+"""Render a Hindi or English short from a YAML script (Hindi unless it sets language: en).
 
   shorts.py check   scripts/x.yaml    validate, print the script and its length
+  shorts.py takes   scripts/x.yaml    rank voice takes by how clearly speech recognisers hear them
   shorts.py preview scripts/x.yaml    fast half-size video marked DRAFT
+  shorts.py qa      scripts/x.yaml    check facts, drawings, speech and the newest video, and make a contact sheet
   shorts.py render  scripts/x.yaml    final 1080x1920 video (needs status: approved)
 
 Videos are WebM by default; add --format mp4 for MP4.
 """
 import argparse
+import hashlib
 import io
 import itertools
 import math
@@ -30,14 +33,17 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 W, H, FPS = 1080, 1920, 30
 MAX_SECONDS = 60
-SCENE_GAP, TAIL = 0.06, 0.45
+SCENE_GAP, TAIL = 0.13, 0.8  # the tail lets the last word and the music finish
 PAUSES = {",": 0.04, "।": 0.18, ".": 0.18, "!": 0.18, "?": 0.22}  # added after each mark, on top of ~0.15 s
 CAPTION_Y = 1270          # above the area covered by the Shorts/Reels buttons
-CAPTION_WORDS = 4
-TRANSITION = 0.3
+CAPTION_WIDTH = 800       # centred, with its outline, this ends left of x=950 (YouTube's buttons)
+LOUDNESS, PEAK = -14.0, -1.5  # LUFS, dBTP
+TRANSITION, LEAD = 0.75, 0.3  # seconds a scene change takes, and how much of it comes before the new scene's start
+ENTERS = {"dissolve": 0, "iris": 2, "grow": 4, "pan": 0}  # how a scene can take over -> numbers in `at`
 JOB = {}  # set in each worker
 WHITE, MUTED, PANEL = (255, 255, 255), (165, 175, 200), (32, 40, 66)
 SCENES = ROOT / "assets/scenes"
+ICONS = ROOT / "assets/icons"
 # visual type -> required fields
 VISUALS = {"title": ["text"], "stat": ["value", "label"],
            "list": ["items"], "battery": ["from", "to", "label"],
@@ -57,7 +63,13 @@ def load(path):
         errors.append("title is missing")
     if not doc.get("scenes"):
         errors.append("scenes is missing")
+    language = doc.get("language", "hi")
+    if language not in ("hi", "en"):
+        errors.append("language must be 'hi' or 'en'")
     for n, scene in enumerate(doc.get("scenes") or [], 1):
+        enter = scene.get("enter") or {"type": "dissolve"}
+        if enter.get("type") not in ENTERS or len(enter.get("at", [])) != ENTERS[enter["type"]]:
+            errors.append(f"scene {n}: enter must be dissolve, pan, iris with at: [x, y] or grow with at: [x, y, width, height]")
         visual = scene.get("visual") or {}
         kind = visual.get("type")
         if kind not in VISUALS:
@@ -68,11 +80,28 @@ def load(path):
                 errors.append(f"scene {n}: no drawing named {visual['file']} in assets/scenes")
         if not scene.get("lines"):
             errors.append(f"scene {n}: lines is missing")
+        if kind == "scene" and (SCENES / f"{visual.get('file')}.svg").exists():
+            wanted = re.findall(r"""data-icon=["']([^,"']+)""", (SCENES / f"{visual['file']}.svg").read_text(encoding="utf-8"))
+            lacking = sorted({i for i in wanted if not (ICONS / f"{i}.svg").exists()})
+            if lacking:
+                errors.append(f"scene {n}: no icon named {', '.join(lacking)} in assets/icons")
+                continue
+            waits = {int(x) for x in re.findall(r"""data-[a-z]+=["'][^"']*?(\d+)\+[\d.]+""", scene_source(visual["file"]))}
+            if waits and max(waits) >= len(scene.get("lines") or []):
+                errors.append(f"scene {n}: {visual['file']}.svg waits for line {max(waits) + 1}, "
+                              f"but the scene has {len(scene.get('lines') or [])}")
+            bad = {*re.findall(r"""data-ease=["'](.*?)["']""", scene_source(visual["file"]))} - set(EASINGS)
+            if bad:
+                errors.append(f"scene {n}: {visual['file']}.svg uses unknown data-ease {', '.join(sorted(bad))}")
         for line in scene.get("lines") or []:
             if not line.get("say") or not line.get("show"):
                 errors.append(f"scene {n}: each line needs 'say' and 'show'")
-            elif any("a" <= c.lower() <= "z" for c in line["say"]):
+            elif language == "en" and re.search(r"[0-9%\u0900-\u097F]", line["say"]):
+                errors.append(f"scene {n}: 'say' must be English with numbers spelled out: {line['say']}")
+            elif language == "hi" and any("a" <= c.lower() <= "z" for c in line["say"]):
                 errors.append(f"scene {n}: 'say' must be all Devanagari: {line['say']}")
+    if doc.get("caption_font", "Poppins") not in ("Poppins", "Baloo 2"):
+        errors.append("caption_font must be Poppins or Baloo 2")
     if errors:
         sys.exit(f"{path}:\n  " + "\n  ".join(errors))
     return doc
@@ -98,8 +127,13 @@ def tighten(audio, rate, longest=0.11, keep=0.06):
 
 
 def syllables(text):
-    """Approximate spoken syllables in Devanagari text (a silent final "a" is not counted)."""
+    """Approximate spoken syllables in Devanagari (a silent final "a" is not counted) and English words."""
     total = 0
+    for word in re.findall(r"[a-z]+", text.lower()):
+        count = len(re.findall(r"[aeiouy]+", word))
+        if re.search(r"[^aeiouyl]e$|[^aeiouytd]ed$", word):  # silent e: case, charged (but not table, heated)
+            count -= 1
+        total += max(count, 1)
     for word in re.findall(r"[\u0900-\u097F]+", unicodedata.normalize("NFD", text).replace("\u093c", "")):
         count = 0
         for i, c in enumerate(word):
@@ -120,21 +154,22 @@ def talking_pace(audio, rate, text):
     return syllables(text) / ((len(audio) - paused) / rate)
 
 
-def load_voice(name, speed):
+def load_voice(name, speed, language="hi"):
     """Return (speak, sample rate). Names: supertonic-M1..M5/F1..F5, or a Piper model name."""
     if name.startswith("supertonic-"):
         from supertonic import TTS
         folder = ROOT / "voices/supertonic-3"
         if not folder.exists():
             sys.exit(f"Voice not found: {folder}. Run ./setup.sh")
-        tts = TTS(model_dir=folder, auto_download=False, intra_op_num_threads=6)
+        tts = TTS(model_dir=folder, auto_download=False, intra_op_num_threads=2)  # more threads are slower
         style = tts.get_voice_style(voice_name=name.removeprefix("supertonic-"))
 
         def speak(text, take=7, speed=speed):
             np.random.seed(take)  # same take every time, so the final matches the approved preview
-            for written, spoken in SAY_AS.items():
-                text = text.replace(written, spoken)
-            audio = tts.synthesize(text, voice_style=style, lang="hi", total_steps=16, speed=speed)[0]
+            if language == "hi":
+                for written, spoken in SAY_AS.items():
+                    text = text.replace(written, spoken)
+            audio = tts.synthesize(text, voice_style=style, lang=language, total_steps=16, speed=speed)[0]
             return np.asarray(audio, np.float32).reshape(-1)
         return speak, tts.sample_rate
 
@@ -214,7 +249,85 @@ def word_times(audio, rate, words):
     return np.concatenate([[0], ends[:-1]]), ends
 
 
-def synthesize(doc):
+# Words that belong with the one before them (postpositions, helper verbs), so a caption never starts with them.
+LEANS_BACK = set("""में से को का की के ने पर तक भर वाला वाली वाले तो भी ही है हैं हो था थी थे होता होती होते होगा होगी रहा रही रहे
+गया गई गए जाता जाती जाते सकता सकती सकते दीजिए लीजिए कीजिए दिया दी लिया ली क्या
+नीचे ऊपर अंदर बाहर बाद पहले साथ पास लिए बीच""".split())
+# Words that belong with the one after them, so a caption never ends with them.
+LEANS_ON = set("""a an the of in on at to for and or but so if with your my this that its is are was were had be can just
+under don't won't take या और फिर कि अगर लेकिन बहुत सिर्फ़ मत नहीं ये वो""".split())
+
+
+def caption_chunks(words):
+    """Split one sentence of timed words into captions that fit the width and break where a speaker would."""
+    f, texts = font(76), [w[0] for w in words]
+
+    def shape(a, b):  # cost of showing words a..b-1 together
+        fill = f.getlength(" ".join(texts[a:b])) / CAPTION_WIDTH
+        return (60 * (fill - 1) + 6 if fill > 1 else 3 * (1 - fill) ** 2) + (2 if b - a == 1 else 0) + 1 \
+            + 1.5 * sum(w[-1] in PAUSES for w in texts[a:b - 1])  # better to break at the comma
+
+    def cut(b):  # cost of breaking before word b
+        if b == len(texts):
+            return 0
+        last, after = texts[b - 1], texts[b].strip(",।.?!")
+        if last[-1] in PAUSES:
+            return 0
+        if any(c.isdigit() for c in last):
+            return 12  # keep "1 साल" and "80% की" together
+        if after in LEANS_BACK or last.lower() in LEANS_ON:
+            return 8
+        return (1.5 if last in ("का", "की", "के") else 0.5) if last in LEANS_BACK else 3
+
+    best = [(0, 0)]  # best[b]: lowest cost of captioning the first b words, and where its last caption starts
+    for b in range(1, len(texts) + 1):
+        best.append(min((best[a][0] + shape(a, b) + cut(b), a) for a in range(b)))
+    chunks, b = [], len(texts)
+    while b:
+        a = best[b][1]
+        chunks.insert(0, words[a:b])
+        b = a
+    return chunks
+
+
+def caption_times(audio, rate, said, shown, measure=True):
+    """When each caption word starts and ends: measured by the aligner, or estimated if it isn't installed."""
+    import align
+    times = align.spoken_times(audio, rate, said) if measure and align.available() else None
+    times = times and align.shown_times(said, shown, times)
+    if not times:
+        return zip(*word_times(audio, rate, shown))
+    starts = [0.0, *(a for a, _ in times[1:])]
+    return zip(starts, [*starts[1:], len(audio) / rate])  # each word stays lit until the next one
+
+
+def cached_scene(speak, rate, doc, scene, take):
+    """speak_scene, remembering results in out/voice-cache so an unchanged scene is not spoken again."""
+    text = " ".join(line["say"] for line in scene["lines"])
+    key = repr((text, take, scene.get("pace", doc.get("pace")), doc.get("speed", 1.0), doc.get("voice", "supertonic-M1"),
+                doc.get("language", "hi"), rate, sorted(SAY_AS.items())))
+    file = ROOT / "out/voice-cache" / f"{hashlib.sha256(key.encode()).hexdigest()[:24]}.npy"
+    if not file.exists():
+        file.parent.mkdir(parents=True, exist_ok=True)
+        partial = file.with_suffix(f".{os.getpid()}.npy")
+        np.save(partial, speak_scene(speak, rate, doc, scene, take))
+        partial.replace(file)
+    return np.load(file)
+
+
+def speak_scene(speak, rate, doc, scene, take):
+    """Speak a whole scene as one passage, at its wanted pace."""
+    text, speed = " ".join(x for line in scene["lines"] for x in phrases(line["say"])), float(doc.get("speed", 1.0))
+    whole = speak(text, take)
+    pace = scene.get("pace", doc.get("pace"))
+    if pace:  # adjust the speed until this scene is spoken at the wanted pace
+        for _ in range(2):
+            speed = min(max(speed * float(pace) / talking_pace(whole, rate, text), 0.7), 1.2)
+            whole = speak(text, take, speed)
+    return whole
+
+
+def synthesize(doc, voice=None, captions_too=True):
     """Return audio, sample rate, and a timeline of scenes and caption words.
 
     Each scene is spoken as one passage so intonation carries across its lines. The voice pauses
@@ -224,7 +337,8 @@ def synthesize(doc):
     if doc.get("recordings"):  # your own voice, or takes made elsewhere
         clips, rate = load_recordings(doc["recordings"], len(doc["scenes"]))
     else:
-        speak, rate = load_voice(doc.get("voice", "supertonic-M1"), float(doc.get("speed", 1.0)))
+        speak, rate = voice or load_voice(doc.get("voice", "supertonic-M1"), float(doc.get("speed", 1.0)),
+                                 doc.get("language", "hi"))
     parts, scenes, now = [], [], 0.0
     pause = float(doc.get("pause", 1.0))  # stretches the gaps between scenes
 
@@ -242,13 +356,7 @@ def synthesize(doc):
         if clips:
             whole = clips[len(scenes)]
         else:
-            text, take, speed = " ".join(flat), scene.get("take", 7), float(doc.get("speed", 1.0))
-            whole = speak(text, take)
-            pace = scene.get("pace", doc.get("pace"))
-            if pace:  # adjust the speed until this scene is spoken at the wanted pace
-                for _ in range(2):
-                    speed = min(max(speed * float(pace) / talking_pace(whole, rate, text), 0.7), 1.2)
-                    whole = speak(text, take, speed)
+            whole = cached_scene(speak, rate, doc, scene, scene.get("take", 7))
         pieces = split_phrases(trim(whole, rate), rate, flat)
         if pieces is None and clips:  # keep the recording's own timing; share it out by text length
             whole = trim(whole, rate)
@@ -267,7 +375,7 @@ def synthesize(doc):
             for k, (text, audio) in enumerate(zip(said, chunks)):
                 if len(shown) == len(said):
                     words = shown[k].split()
-                    times += [(w, a + now, b + now) for w, a, b in zip(words, *word_times(audio, rate, words))]
+                    times += [(w, a + now, b + now) for w, (a, b) in zip(words, caption_times(audio, rate, text.split(), words, captions_too))]
                 parts.append(audio.astype(np.float32))
                 now += len(audio) / rate
                 gap = PAUSES.get(text[-1], 0.1) + min(0.03 * len(audio) / rate, 0.08)
@@ -280,10 +388,9 @@ def synthesize(doc):
             stops = [i + 1 for i, w in enumerate(times) if w[0][-1] in "।.?!"]
             for sentence in np.split(np.arange(len(times)), stops):
                 if len(sentence):
-                    for idx in np.array_split(sentence, math.ceil(len(sentence) / CAPTION_WORDS)):
-                        captions.append([times[i] for i in idx])
+                    captions += caption_chunks([times[i] for i in sentence])
         silence(SCENE_GAP * pause)
-        scenes.append({"visual": scene["visual"], "start": start, "end": now,
+        scenes.append({"visual": scene["visual"], "enter": scene.get("enter") or {"type": "dissolve"}, "start": start, "end": now,
                        "captions": captions, "line_starts": line_starts})
     silence(TAIL)
     scenes[-1]["end"] = now
@@ -292,6 +399,10 @@ def synthesize(doc):
 
 # ---------- sound effects and music (generated here, so nothing to license) ----------
 def effect(kind, rate):
+    import sound
+    recorded = sound.effect(kind, rate)
+    if recorded is not None:
+        return recorded
     rng = np.random.default_rng(3)
     if kind == "whoosh":
         t = np.arange(int(0.38 * rate)) / rate
@@ -307,8 +418,8 @@ def effect(kind, rate):
     return 0.5 * np.sin(2 * np.pi * (75 * t - 30 * t ** 2)) * np.exp(-t * 9)
 
 
-def soundtrack(voice, rate, scenes, music):
-    """Mix scene-change whooshes, pops and ticks (read from the drawings) and soft music under the voice."""
+def soundtrack(voice, rate, scenes, music, seed=""):
+    """Mix pops, ticks and hits (read from the drawings) and soft music under the voice."""
     bed = np.zeros(len(voice), np.float32)
 
     def add(sound, at):
@@ -317,9 +428,7 @@ def soundtrack(voice, rate, scenes, music):
         if n > 0:
             bed[i:i + n] += sound[:n].astype(np.float32)
 
-    for i, scene in enumerate(scenes):
-        if i:
-            add(0.6 * effect("whoosh", rate), scene["start"] - 0.28)  # mostly over before the first word
+    for scene in scenes:  # scene changes are silent: the user disliked the whoosh
         if scene["visual"]["type"] != "scene":
             continue
         for e in ET.fromstring(scene_source(scene["visual"]["file"])).iter():
@@ -332,7 +441,12 @@ def soundtrack(voice, rate, scenes, music):
                 _, _, at, seconds = e.get("data-count").split(",")
                 for k in np.arange(0, float(seconds), 0.07):
                     add(effect("tick", rate), scene["start"] + when(at, scene["line_starts"]) + k)
+    voice = voice / max(np.abs(voice).max(), 1e-6) * 0.8
     if music:
+        import sound
+        track = sound.music(len(voice) / rate + 0.1, rate, seed)
+        if track is not None:
+            return voice + bed + sound.under_voice(track, voice, rate)
         # Slow overlapping chords with no beat, so the music never fights the rhythm of the speech.
         length = 5.0
         t = np.arange(int(length * 1.5 * rate)) / rate
@@ -341,7 +455,44 @@ def soundtrack(voice, rate, scenes, music):
             for k, note in enumerate([(45, 57, 64, 71), (41, 57, 60, 67), (48, 55, 64, 67), (43, 55, 62, 69)][n % 4]):
                 hz = 440 * 2 ** ((note - 69) / 12)
                 add(0.02 * swell * (np.sin(2 * np.pi * hz * t) + np.sin(2 * np.pi * hz * 1.003 * t + k)), n * length)
-    return voice / max(np.abs(voice).max(), 1e-6) * 0.8 + bed
+    return voice + bed
+
+
+def filtered(audio, rate, filters, out_rate=None):
+    """Run mono audio through ffmpeg filters. Returns (audio, ffmpeg's log)."""
+    result = subprocess.run(
+        [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(rate), "-ac", "1",
+         "-i", "-", "-af", filters, "-f", "f32le", "-ar", str(out_rate or rate), "-ac", "1", "-"],
+        input=audio.astype("<f4").tobytes(), capture_output=True)
+    if result.returncode:
+        sys.exit("ffmpeg audio filter failed:\n" + result.stderr.decode(errors="replace"))
+    return np.frombuffer(result.stdout, "<f4"), result.stderr.decode(errors="replace")
+
+
+def loudness(audio, rate):
+    log = filtered(audio, rate, "ebur128=framelog=quiet")[1]
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+
+
+def even_out(voice, rate):
+    """Compress the voice gently, so its peaks don't stop the mix from reaching the target loudness."""
+    voice = voice / max(np.abs(voice).max(), 1e-6) * 0.8
+    return filtered(voice, rate, "highpass=f=80,acompressor=threshold=-28dB:ratio=3:attack=8:release=120")[0]
+
+
+def master(audio, rate):
+    """Raise the mix to LOUDNESS, with a limiter keeping peaks under PEAK. Returns audio at 48 kHz."""
+    gain, limit = LOUDNESS - loudness(audio, rate), 10 ** (PEAK / 20)
+    for _ in range(4):  # the limiter takes a little loudness away, so correct the gain and repeat
+        out = filtered(audio, rate, f"volume={gain:.2f}dB,aresample=192000,"
+                       f"alimiter=limit={limit:.4f}:level=false:latency=true,aresample=48000", 48000)[0]
+        missing = LOUDNESS - loudness(out, 48000)
+        if abs(missing) <= 0.1:
+            break
+        gain += missing
+    else:
+        print(f"note: loudness is {LOUDNESS - missing:.1f} LUFS; the target is {LOUDNESS}", file=sys.stderr)
+    return out, 48000
 
 
 # ---------- drawing ----------
@@ -350,8 +501,47 @@ def font(size, weight="ExtraBold"):
     return ImageFont.truetype(str(ROOT / "assets/fonts" / f"Poppins-{weight}.ttf"), size)
 
 
+@lru_cache(None)
+def caption_font(size, name="Poppins"):
+    if name == "Poppins":
+        return font(size)
+    f = ImageFont.truetype(str(ROOT / "assets/fonts/Baloo2.ttf"), size)
+    f.set_variation_by_axes([800])
+    return f
+
+
 def ease(t):
     return 1 - (1 - min(max(t, 0), 1)) ** 3
+
+
+def spring(t):
+    """Overshoot, then settle."""
+    t = min(max(t, 0), 1)
+    return 1 - math.exp(-6 * t) * math.cos(10 * t) * (1 - t)
+
+
+def bounce(t):
+    """Fall and bounce twice."""
+    t = min(max(t, 0), 1)
+    for start, width, low in ((0, 1 / 2.75, 0), (1.5 / 2.75, 0.5 / 2.75, 0.75), (2.25 / 2.75, 0.25 / 2.75, 0.9375)):
+        if t < start + width:
+            return 7.5625 * (t - start) ** 2 + low
+    return 7.5625 * (t - 2.625 / 2.75) ** 2 + 0.984375
+
+
+def windup(t):
+    """Pull back a little before moving."""
+    t = min(max(t, 0), 1)
+    return 2.7 * t ** 3 - 1.7 * t ** 2
+
+
+def smooth(t):
+    t = min(max(t, 0), 1)
+    return t * t * (3 - 2 * t)
+
+
+EASINGS = {"ease": ease, "spring": spring, "bounce": bounce, "windup": windup, "smooth": smooth,
+           "linear": lambda t: min(max(t, 0), 1)}
 
 
 def wrap(text, f, width):
@@ -394,7 +584,26 @@ def background(accent):
 
 @lru_cache(None)
 def scene_source(name):
-    return (SCENES / f"{name}.svg").read_text(encoding="utf-8")
+    source = (SCENES / f"{name}.svg").read_text(encoding="utf-8")
+    if "data-stagger" not in source and "data-icon" not in source:
+        return source
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    root = ET.fromstring(source)
+    for parent in root.iter():
+        step = float(parent.attrib.pop("data-stagger", 0))
+        for k, child in enumerate(x for x in parent if "data-in" in x.attrib) if step else ():
+            at, how = child.get("data-in").split(",")
+            line, plus, offset = at.rpartition("+")
+            child.set("data-in", f"{line}{plus}{float(offset) + k * step:.3f},{how}")
+    for e in root.iter():
+        if "data-icon" in e.attrib:  # Lucide icons are 24 x 24 line drawings
+            icon, x, y, size = e.attrib.pop("data-icon").split(",")
+            scale = float(size) / 24
+            box = ET.SubElement(e, "{http://www.w3.org/2000/svg}g", {
+                "transform": f"translate({float(x) - float(size) / 2} {float(y) - float(size) / 2}) scale({scale})",
+                "fill": "none", "stroke-linecap": "round", "stroke-linejoin": "round"})
+            box.extend(list(ET.parse(ICONS / f"{icon.strip()}.svg").getroot()))
+    return ET.tostring(root, encoding="unicode")
 
 
 def when(value, line_starts):
@@ -409,7 +618,14 @@ def is_full(name):
     return 'viewBox="0 0 1080 1920"' in scene_source(name)
 
 
-def render_scene(name, t, line_starts=(0,), duration=5):
+def camera(t, line_starts, duration, carry=1.0):
+    """Zoom at time t: a slow push-in, plus a small step closer as each new line starts. It begins at `carry`, the
+    zoom the previous scene ended on, and eases back, so the camera never jumps between scenes."""
+    zoom = 1 + 0.04 * min(max(t, 0) / max(duration, 0.1), 1) + 0.03 * sum(ease((t - x) / 0.5) for x in line_starts[1:])
+    return zoom + (carry - 1) * (1 - smooth((t - TRANSITION + LEAD) / 1.2))
+
+
+def render_scene(name, t, line_starts=(0,), duration=5, carry=1.0, clock=0.0):
     """Render an SVG drawing at time t. Elements can carry these attributes
     (WHEN is a time as described in when()):
     data-in="WHEN,KIND"             appear: pop, fade, up, left or right (pop needs data-at="x y")
@@ -422,12 +638,25 @@ def render_scene(name, t, line_starts=(0,), duration=5):
     data-flow="DASH,PERIOD"         dashes travel along a stroke
     data-shake="AMOUNT,PERIOD"      jitter sideways
     data-bob="AMOUNT,PERIOD"        float up and down
-    data-spin="PERIOD,X,Y"          rotate about a point"""
+    data-spin="PERIOD,X,Y"          rotate about a point
+    data-size="FROM,TO,WHEN,SECS,X,Y"  grow or shrink about a point
+    data-turn="FROM,TO,WHEN,SECS,X,Y"  rotate about a point, in degrees
+    data-draw="WHEN,SECONDS"        a path draws itself
+    data-squash="AMOUNT,PERIOD,X,Y" breathe: squash and stretch about a point (the feet), e.g. 0.03,1.2,0,300
+    data-land="WHEN,X,Y"            one squash that wobbles out, for landing or being hit
+    data-blink="PERIOD,X,Y"         eyes close for a moment, about their centre
+    data-icon="NAME,X,Y,SIZE"       on a <g>: draw assets/icons/NAME.svg centred there, using the <g>'s stroke and stroke-width
+                                    (in 24ths of SIZE; 2 is normal)
+    data-stagger="STEP"             on a parent: each child's data-in starts STEP seconds after the one before
+    data-ease="NAME"                how data-move, data-level, data-count and data-draw progress:
+                                    ease (default), spring, bounce, windup, smooth or linear"""
     import resvg_py
+    beat = t + clock  # repeating movements follow the whole video's clock, so they carry on across scenes
     root = ET.fromstring(scene_source(name))
     for e in root.iter():
         a, moves, alpha = e.attrib, [], float(e.get("opacity", 1))
         get = lambda key: a.pop(key).split(",")
+        progress = EASINGS[a.pop("data-ease", "ease")]
         if "data-pulse" in a:
             low, high, period = map(float, get("data-pulse"))
             alpha *= low + (high - low) * (0.5 - 0.5 * math.cos(2 * math.pi * t / period))
@@ -441,25 +670,52 @@ def render_scene(name, t, line_starts=(0,), duration=5):
             a["stroke-dashoffset"] = f"{-length * (t / period % 1):.2f}"
         if "data-move" in a:
             dx, dy, start, seconds = get("data-move")
-            p = ease((t - when(start, line_starts)) / float(seconds))
+            p = progress((t - when(start, line_starts)) / float(seconds))
             moves.append(f"translate({float(dx) * p:.2f} {float(dy) * p:.2f})")
+        for kind in ("size", "turn"):
+            if f"data-{kind}" in a:
+                start, end, at, seconds, x, y = get(f"data-{kind}")
+                v = float(start) + (float(end) - float(start)) * progress((t - when(at, line_starts)) / float(seconds))
+                how = f"scale({v:.4f})" if kind == "size" else f"rotate({v:.2f})"
+                moves.append(f"translate({x} {y}) {how} translate({-float(x)} {-float(y)})")
         if "data-shake" in a:
             amount, period = map(float, get("data-shake"))
-            moves.append(f"translate({amount * math.sin(2 * math.pi * t / period):.2f} 0)")
+            moves.append(f"translate({amount * math.sin(2 * math.pi * beat / period):.2f} 0)")
         if "data-bob" in a:
             amount, period = map(float, get("data-bob"))
-            moves.append(f"translate(0 {amount * math.sin(2 * math.pi * t / period):.2f})")
+            moves.append(f"translate(0 {amount * math.sin(2 * math.pi * beat / period):.2f})")
         if "data-spin" in a:
             period, x, y = map(float, get("data-spin"))
             moves.append(f"rotate({360 * t / period:.2f} {x} {y})")
+        for kind in ("squash", "land", "blink"):
+            if f"data-{kind}" not in a:
+                continue
+            *first, x, y = get(f"data-{kind}")
+            sx = sy = 1.0
+            if kind == "squash":
+                swing = float(first[0]) * math.sin(2 * math.pi * beat / float(first[1]))
+                sx, sy = 1 + swing, 1 - swing
+            elif kind == "land":
+                since = t - when(first[0], line_starts)
+                swing = 0.22 * math.exp(-6 * since) * math.cos(18 * since) if since >= 0 else 0
+                sx, sy = 1 + swing, 1 - swing
+            elif beat % float(first[0]) > float(first[0]) - 0.14:
+                sy = 0.12
+            moves.append(f"translate({x} {y}) scale({sx:.4f} {sy:.4f}) translate({-float(x)} {-float(y)})")
+        if "data-draw" in a:
+            at, seconds = get("data-draw")
+            p = progress((t - when(at, line_starts)) / float(seconds))
+            a["pathLength"], a["stroke-dasharray"], a["stroke-dashoffset"] = "1", "1 1.1", f"{1 - p:.4f}"
+            if p <= 0:
+                alpha = 0  # a round line end would show as a dot
         if "data-level" in a:
             start, end, at, seconds = get("data-level")
-            level = float(start) + (float(end) - float(start)) * ease((t - when(at, line_starts)) / float(seconds))
+            level = float(start) + (float(end) - float(start)) * progress((t - when(at, line_starts)) / float(seconds))
             y, height = float(a["y"]), float(a["height"])
             a["y"], a["height"] = f"{y + height * (1 - level / 100):.2f}", f"{height * level / 100:.2f}"
         if "data-count" in a:
             start, end, at, seconds = get("data-count")
-            value = float(start) + (float(end) - float(start)) * ease((t - when(at, line_starts)) / float(seconds))
+            value = float(start) + (float(end) - float(start)) * progress((t - when(at, line_starts)) / float(seconds))
             e.text = a.pop("data-format", "{}").format(round(value))
         if "data-in" in a:
             at, how = get("data-in")
@@ -480,18 +736,19 @@ def render_scene(name, t, line_starts=(0,), duration=5):
             a["transform"] = " ".join(moves + [a.get("transform", "")]).strip()
         if alpha < 1:
             a["opacity"] = f"{max(alpha, 0):.3f}"
-    if is_full(name):  # a slow push-in, plus a small step closer as each new line starts
-        zoom = 1 + 0.04 * min(t / max(duration, 0.1), 1)
-        zoom += 0.03 * sum(ease((t - x) / 0.5) for x in line_starts[1:])
+    if is_full(name):
+        zoom = camera(t, line_starts, duration, carry)
         w, h = W / zoom, H / zoom
-        root.set("viewBox", f"{(W - w) / 2:.2f} {(H - h) * 0.4:.2f} {w:.2f} {h:.2f}")
+        root.set("viewBox", f"{(W - w) / 2:.5f} {(H - h) * 0.4:.5f} {w:.5f} {h:.5f}")
+        root.set("width", str(W))  # without a fixed size, rounding makes some frames a row or two off
+        root.set("height", str(H))
     png = resvg_py.svg_to_bytes(svg_string=ET.tostring(root, encoding="unicode"), width=W // 2 if JOB.get("preview") else W, skip_system_fonts=True,
                                 font_files=[str(f) for f in (ROOT / "assets/fonts").glob("*.ttf")])
     art = Image.open(io.BytesIO(bytes(png))).convert("RGBA")
     return art.resize((W, art.height * 2), Image.BILINEAR) if art.width < W else art
 
 
-def draw_visual(image, d, v, t, accent, line_starts, duration):
+def draw_visual(image, d, v, t, accent, line_starts, duration, carry=1.0, clock=0.0):
     p = ease(t / 0.45)
     rise = (1 - p) * 70
     kind = v["type"]
@@ -529,7 +786,7 @@ def draw_visual(image, d, v, t, accent, line_starts, duration):
                anchor="mm", stroke_width=8, stroke_fill=(11, 15, 30))
         text_block(d, v["label"], 1070 + rise, 60, WHITE, max_lines=2)
     elif kind == "scene":
-        art = render_scene(v["file"], t, line_starts, duration)
+        art = render_scene(v["file"], t, line_starts, duration, carry, clock)
         if is_full(v["file"]):
             image.paste(art.convert("RGB"))
             return
@@ -561,9 +818,10 @@ def draw_visual(image, d, v, t, accent, line_starts, duration):
 
 
 def draw_caption(d, chunk, t, accent):
-    f = font(76)
-    while sum(f.getlength(w + " ") for w, *_ in chunk) > 960 and f.size > 44:
-        f = font(f.size - 4)
+    name = JOB.get("caption_font", "Poppins")
+    f = caption_font(76, name)
+    while sum(f.getlength(w + " ") for w, *_ in chunk) - f.getlength(" ") > CAPTION_WIDTH and f.size > 44:
+        f = caption_font(f.size - 4, name)
     space = f.getlength(" ")
     x = (W - sum(f.getlength(w) for w, *_ in chunk) - space * (len(chunk) - 1)) / 2
     for word, start, end in chunk:
@@ -580,24 +838,66 @@ def init_worker(job):
     JOB.update(job)
 
 
+def take_over(before, after, enter, p, zoom):
+    """Blend from one scene's picture to the next. p runs from 0 to 1; `at` is in drawing coordinates."""
+    q, kind = smooth(p), enter["type"]
+    place = lambda x, y: ((x - W / 2) * zoom + W / 2, (y - H * 0.4) * zoom + H * 0.4)  # where the camera shows a point
+    if kind == "iris":  # the next scene opens in a soft circle around something both scenes share
+        x, y = place(*enter["at"])
+        yy, xx = np.ogrid[0:H, 0:W]
+        far = math.hypot(max(x, W - x), max(y, H - y))
+        soft = 90
+        mask = (q * (far + 2 * soft) - soft - np.sqrt((xx - x) ** 2 + (yy - y) ** 2)) / soft / 2 + 0.5
+        return Image.composite(after, before, Image.fromarray((mask.clip(0, 1) * 255).astype(np.uint8)))
+    if kind == "grow":  # the camera flies into a rectangle, such as a phone's screen, and the next scene is inside
+        x, y, w, h = enter["at"]
+        (x0, y0), w, h = place(x, y), w * zoom, h * zoom
+        scale = (W / w) ** q
+        full = (scale - 1) / (W / w - 1)
+        left, top = x0 * (1 - full), y0 * (1 - full)
+        width, height = w * scale, h + (H - h) * full
+        sy = height / h
+        base = before.transform((W, H), Image.AFFINE, (1 / scale, 0, x0 - left / scale, 0, 1 / sy, y0 - top / sy), Image.BILINEAR)
+        size = (max(1, round(width)), max(1, round(height)))
+        mask = Image.new("L", size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), round(50 * zoom * scale * (1 - full)),
+                                               fill=round(255 * smooth(p / 0.45)))
+        base.paste(after.resize(size, Image.BILINEAR), (round(left), round(top)), mask)
+        return base
+    if kind == "pan":  # the camera slides left while one picture melts into the other
+        shift, columns = 220, np.arange(W)
+        old = np.asarray(before)[:, (columns - round(shift * q)).clip(0, W - 1)]
+        new = np.asarray(after)[:, (columns + round(shift * (1 - q))).clip(0, W - 1)]
+        mask = Image.fromarray(np.broadcast_to((((-250 + (W + 500) * q - columns) / 500 + 0.5).clip(0, 1) * 255).astype(np.uint8), (H, W)).copy())
+        return Image.composite(Image.fromarray(new), Image.fromarray(old), mask)
+    return Image.blend(before, after, q)
+
+
 def draw_frame(n):
     t, scenes, accent = n / FPS, JOB["scenes"], JOB["accent"]
     index = next((i for i, s in enumerate(scenes) if t < s["end"]), len(scenes) - 1)
     scene = scenes[index]
 
-    def picture(s):
+    def zoom_after(i):  # the zoom scene i ends on
+        s = scenes[i]
+        if i < 0 or s["visual"]["type"] != "scene" or not is_full(s["visual"]["file"]):
+            return 1.0
+        return camera(s["end"] - s["start"], s["line_starts"], s["end"] - s["start"])
+
+    def picture(i):
+        s = scenes[i]
         image = background(accent).copy()
         draw_visual(image, ImageDraw.Draw(image), s["visual"], t - s["start"], accent, s["line_starts"],
-                    s["end"] - s["start"])
+                    s["end"] - s["start"], zoom_after(i - 1), s["start"])
         return image
 
-    image = picture(scene)
-    p = ease((t - scene["start"]) / TRANSITION)
-    if index and p < 1 and scene["visual"]["type"] == "scene":  # push the previous scene upward
-        both = picture(scenes[index - 1])
-        both.paste(both.crop((0, int(H * p), W, H)), (0, 0))
-        both.paste(image, (0, H - int(H * p)))
-        image = both
+    # A scene change starts a little before the new scene's first word and overlaps both scenes.
+    change = next((i for i in range(1, len(scenes)) if 0 <= t - scenes[i]["start"] + LEAD < TRANSITION), None)
+    if change:
+        p = (t - scenes[change]["start"] + LEAD) / TRANSITION
+        image = take_over(picture(change - 1), picture(change), scenes[change]["enter"], p, zoom_after(change - 1))
+    else:
+        image = picture(index)
     d = ImageDraw.Draw(image)
     current = [c for c in scene["captions"] if c[0][1] <= t]
     if current:
@@ -614,8 +914,10 @@ def render(doc, name, preview, fmt):
     audio, rate, scenes, total = synthesize(doc)
     if total > MAX_SECONDS:
         sys.exit(f"Script runs {total:.1f}s; the limit is {MAX_SECONDS}s. Shorten it.")
+    audio = even_out(audio, rate)
     if any(s["visual"]["type"] == "scene" and is_full(s["visual"]["file"]) for s in scenes):
-        audio = soundtrack(audio, rate, scenes, doc.get("music", True))
+        audio = soundtrack(audio, rate, scenes, doc.get("music", True), doc["title"])
+    audio, rate = master(audio, rate)
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     wav = out / f"{name}.wav"
@@ -627,7 +929,8 @@ def render(doc, name, preview, fmt):
         f.setframerate(rate)
         f.writeframes((audio.clip(-1, 1) * 32767).astype("<i2").tobytes())
     accent = tuple(int(doc.get("accent", "#22D3A6").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
-    job = {"scenes": scenes, "accent": accent, "total": total, "preview": preview}
+    job = {"scenes": scenes, "accent": accent, "total": total, "preview": preview,
+           "caption_font": doc.get("caption_font", "Poppins")}
     size = f"{W // 2}x{H // 2}" if preview else f"{W}x{H}"
     if fmt == "webm":
         codec = ["-c:v", "libvpx-vp9", "-crf", "24", "-b:v", "0", "-deadline", "good",
@@ -638,9 +941,11 @@ def render(doc, name, preview, fmt):
                  "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
     command = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", size, "-r", str(FPS), "-i", "-",
-               "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
-               "-pix_fmt", "yuv420p", *codec, str(partial)]
-    workers = min(8, max(1, (os.cpu_count() or 2) // 2))
+               "-i", str(wav),
+               # Convert to BT.709 and label it: YouTube assumes BT.709 when the label is missing.
+               "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+               "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", *codec, str(partial)]
+    workers = min(8, max(1, (os.cpu_count() or 2) // 2))  # 14 and 20 were no faster: encoding is the limit
     encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
     try:
         with mp.get_context("spawn").Pool(workers, init_worker, (job,)) as pool:
@@ -658,11 +963,20 @@ def render(doc, name, preview, fmt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["check", "preview", "render"])
+    parser.add_argument("command", choices=["check", "takes", "preview", "qa", "render"])
     parser.add_argument("script")
     parser.add_argument("--format", choices=["webm", "mp4"], default="webm")
+    parser.add_argument("--takes", type=int, default=8, help="takes: how many to try per scene")
+    parser.add_argument("--scene", type=int, action="append", help="takes: only this scene (repeatable)")
     args = parser.parse_args()
     doc = load(args.script)
+    if args.command == "takes":
+        import takes
+        takes.check(doc, range(1, args.takes + 1), args.scene)
+        return
+    if args.command == "qa":
+        import qa
+        sys.exit(0 if qa.run(doc, args.script) else 1)
     if args.command == "check":
         total = synthesize(doc)[3]
         print(f"{doc['title']}  [{doc['status']}]  {total:.1f}s\n")
