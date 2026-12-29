@@ -29,5 +29,5 @@
     <path d="M512 322 618 500q12 22-12 24H418q-24-2-12-24Z" fill="#FF4D3D" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
     <path d="M512 384V448" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="512" cy="484" r="12" fill="#fff"/>
   </g>
-</g><g data-in="0+2.6,pop" data-at="540 260"><rect x="190" y="180" width="700" height="150" rx="75" fill="#FF5C4D"/><text x="540" y="282" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="78" fill="#fff" >गर्मी फँस गई!</text></g><g data-sfx="thud,0+2.6"/>
+</g><g data-in="0+2.6,pop" data-at="540 260"><rect x="190" y="180" width="700" height="150" rx="75" fill="#FF5C4D"/><text x="540" y="282" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="78" fill="#fff" >गर्मी फँस गई!</text></g>
 </svg>
