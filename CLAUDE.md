@@ -37,7 +37,7 @@ Run heavy steps (`takes`, `preview`, `qa`, `render`) one after another, never at
 - Sound: `data-sfx="KIND,WHEN"` plays thud, chime, pop or tick. Do not use whooshes: the user disliked the transition sounds. Music is generated from the title (so each video differs) and dips under the voice; `music: false` turns it off. `caption_font: Baloo 2` is a rounder alternative to Poppins.
 
 ## English versions
-Set `language: en` in `scripts/<slug>-english.yaml` and copy each drawing to `<name>-en.svg` with English text. Write it as natural spoken English, not a translation. Use `pace: 4.4` and `pause: 1.12` (the user found 4.9 with 1.0 too fast), and move the timed movements to the English words. Quote a title that contains a colon.
+Set `language: en` in `scripts/<slug>-english.yaml` and make its own drawings with English text. Write it as natural spoken English, not a translation. The user wants the best version of each language, not a translation or a comparison: share only the checked facts, and give each its own hook, story order, examples, closing question and drawings that fit it. Use `pace: 4.4` and `pause: 1.12` (the user found 4.9 with 1.0 too fast), and move the timed movements to the English words. Quote a title that contains a colon.
 
 ## Voices
 Default is `supertonic-M1` (set `voice:` in a script to change it; M1-M5 and F1-F5 are installed). Its OpenRAIL licence allows monetised videos but requires saying the content is machine-generated, so every upload description must include: "इस वीडियो की आवाज़ AI से बनाई गई है।"

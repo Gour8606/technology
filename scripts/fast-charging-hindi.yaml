@@ -1,0 +1,50 @@
+title: "फ़ास्ट चार्जर से बैटरी ख़राब होती है? 500 साइकिल का टेस्ट ⚡"
+status: draft
+voice: supertonic-M1
+accent: "#FFD34D"
+speed: 0.97
+pace: 5.4
+pause: 1.0
+music: true
+# Someone else's small test: always name HTX Studio, and never say "we tested".
+# The original video could not be read, only news reports of it. Watch it before approval.
+facts:
+  - claim: "HTX Studio test, iPhone 12, 500 cycles: fast charging lost 12.3% of capacity (about 12%), slow charging 11.8% (about 12%), a gap of 0.5 percentage points"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+  - claim: "Three iPhone 12s and three iQOO 7s in each group: fast, slow and 30-80%. One cycle is one full charge's worth of use; 500 cycles were run"
+    source: "https://www.notebookcheck.net/Long-term-battery-test-Does-fast-charging-actually-harm-smartphone-battery-life.1158534.0.html"
+    checked: 2026-12-29
+  - claim: "iQOO 7 (Android), 120 W against 18 W: a gap of only 0.3 points. The two reports disagree on which side did better, so say only that the gap was tiny"
+    source: "https://www.notebookcheck.net/Long-term-battery-test-Does-fast-charging-actually-harm-smartphone-battery-life.1158534.0.html"
+    checked: 2026-12-29
+  - claim: "iPhone 12s kept between 30% and 80% lost 8.3% (about 8%) after 500 cycles' worth of charging"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+  - claim: "30-80% saved the iPhones about 4 points against fast charging (12.3 - 8.3). The testers called the benefit limited and said: don't overthink it"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+scenes:
+  - visual: {type: scene, file: fast-warning}
+    lines:
+      - {say: "फ़ास्ट चार्जर मत लगाओ, बैटरी ख़राब हो जाएगी!", show: "फ़ास्ट चार्जर मत लगाओ, बैटरी ख़राब हो जाएगी!"}
+      - {say: "ये तो आपने भी सुना होगा। पर सच क्या है?", show: "ये तो आपने भी सुना होगा। पर सच क्या है?"}
+  - visual: {type: scene, file: fast-six-phones}
+    lines:
+      - {say: "एचटीएक्स स्टूडियो ने छह आईफ़ोन लिए। तीन फ़ास्ट चार्जर पर, तीन धीमे पर।", show: "HTX Studio ने 6 iPhone लिए। 3 फ़ास्ट चार्जर पर, 3 धीमे पर।"}
+  - visual: {type: scene, file: fast-equal}
+    lines:
+      - {say: "पाँच सौ साइकिल बाद, फ़ास्ट वाली बैटरियाँ करीब बारह परसेंट कमज़ोर हुईं।", show: "500 साइकिल बाद, फ़ास्ट वाली बैटरियाँ करीब 12% कमज़ोर हुईं।"}
+      - {say: "और धीमे वाली? वो भी करीब बारह परसेंट!", show: "और धीमे वाली? वो भी करीब 12%!"}
+  - visual: {type: scene, file: fast-android}
+    lines:
+      - {say: "एक सौ बीस वॉट वाले एंड्रॉयड फ़ोन में भी, लगभग यही कहानी।", show: "120W वाले Android फ़ोन में भी, लगभग यही कहानी।"}
+  - visual: {type: scene, file: fast-middle}
+    lines:
+      - {say: "असली फ़र्क यहाँ दिखा। जो आईफ़ोन तीस से अस्सी परसेंट के बीच रहे, वो करीब आठ परसेंट ही कमज़ोर हुए।", show: "असली फ़र्क यहाँ दिखा। जो iPhone 30 से 80% के बीच रहे, वो करीब 8% ही कमज़ोर हुए।"}
+  - visual: {type: scene, file: fast-relax}
+    lines:
+      - {say: "टेस्ट छोटा था, पर फ़ास्ट चार्जिंग से डरने की वजह इसमें नहीं दिखी।", show: "टेस्ट छोटा था, पर फ़ास्ट चार्जिंग से डरने की वजह इसमें नहीं दिखी।"}
+  - visual: {type: scene, file: fast-family}
+    lines:
+      - {say: "आपके घर में फ़ास्ट चार्जर से कौन मना करता है? कमेंट में बताइए।", show: "आपके घर में फ़ास्ट चार्जर से कौन मना करता है? कमेंट में बताइए।"}

@@ -1,0 +1,50 @@
+title: "Fast or slow charging: which wears out your battery? ⚡"
+status: draft
+language: en
+voice: supertonic-M1
+accent: "#FFD34D"
+speed: 0.97
+pace: 4.4
+pause: 1.12
+music: true
+# Someone else's small test: always name HTX Studio, and never say "we tested".
+# The original video could not be read, only news reports of it. Watch it before approval.
+facts:
+  - claim: "HTX Studio test, iPhone 12, 500 cycles: fast charging lost 12.3% of capacity (about 12%), slow charging 11.8% (about 12%), a gap of 0.5 percentage points"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+  - claim: "Three iPhone 12s and three iQOO 7s in each group: fast, slow and 30-80%. One cycle is one full charge's worth of use; 500 cycles were run"
+    source: "https://www.notebookcheck.net/Long-term-battery-test-Does-fast-charging-actually-harm-smartphone-battery-life.1158534.0.html"
+    checked: 2026-12-29
+  - claim: "iQOO 7 (Android), 120 W against 18 W: a gap of only 0.3 points. The two reports disagree on which side did better, so say only that the gap was tiny"
+    source: "https://www.notebookcheck.net/Long-term-battery-test-Does-fast-charging-actually-harm-smartphone-battery-life.1158534.0.html"
+    checked: 2026-12-29
+  - claim: "iPhone 12s kept between 30% and 80% lost 8.3% (about 8%) after 500 cycles' worth of charging"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+  - claim: "30-80% saved the iPhones about 4 points against fast charging (12.3 - 8.3). The testers called the benefit limited and said: don't overthink it"
+    source: "https://gigazine.net/gsc_news/en/20251112-testing-fast-charging-smartphone-batteries"
+    checked: 2026-12-29
+scenes:
+  - visual: {type: scene, file: bet-start}
+    lines:
+      - {say: "HTX Studio put three iPhones on fast chargers, and three on slow ones.", show: "HTX Studio put 3 iPhones on fast chargers, and 3 on slow ones."}
+      - {say: "Five hundred cycles later, which batteries wore out more?", show: "500 cycles later, which batteries wore out more?"}
+  - visual: {type: scene, file: bet-tie}
+    lines:
+      - {say: "It's basically a tie! Fast lost about twelve percent. Slow? Also about twelve percent.", show: "It's basically a tie! Fast lost about 12%. Slow? Also about 12%."}
+  - visual: {type: scene, file: bet-android}
+    lines:
+      - {say: "Even at a hundred and twenty watts, Android phones barely showed a gap.", show: "Even at 120W, Android phones barely showed a gap."}
+  - visual: {type: scene, file: bet-middle}
+    lines:
+      - {say: "So what did help? Staying between thirty and eighty percent. Those iPhones lost only about eight percent.", show: "So what did help? Staying between 30 and 80%. Those iPhones lost only about 8%."}
+  - visual: {type: scene, file: bet-tradeoff}
+    lines:
+      - {say: "But that means never using a full charge. The testers' advice? Don't overthink it.", show: "But that means never using a full charge. The testers' advice? Don't overthink it."}
+  - visual: {type: scene, file: bet-small}
+    lines:
+      - {say: "It was a small test, so your phone may differ.", show: "It was a small test, so your phone may differ."}
+  - visual: {type: scene, file: bet-question}
+    lines:
+      - {say: "Would you give up a full charge to save four points? Tell me in the comments!", show: "Would you give up a full charge to save 4 points? Tell me in the comments!"}
