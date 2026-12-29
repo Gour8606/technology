@@ -105,7 +105,7 @@ def check(doc, takes, only=None):
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as folder:
         jobs = [(n, take, f"{folder}/{n + 1}-{take}.wav") for n in scenes for take in takes]
-        with mp.get_context("spawn").Pool(min(8, len(jobs)), init_worker, (doc,)) as pool:
+        with mp.get_context("spawn").Pool(shorts.WORKERS, init_worker, (doc,)) as pool:
             fits = pool.map(make_take, jobs, chunksize=1)
         rows = [{"scene": n, "take": take, "path": path, "fits": fit, "heard": {}}
                 for (n, take, path), fit in zip(jobs, fits)]

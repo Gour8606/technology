@@ -1,42 +1,81 @@
-title: Two identical batteries, 1 year later 🔋
-status: draft
+title: "Same battery, 1 year later: 4% lost or 20%? 🔋"
+status: approved
 language: en
 voice: supertonic-M1
 accent: "#FFD34D"
 speed: 1.0
-pace: 4.7
-pause: 1.0
+pace: 4.4
+pause: 1.12
 music: true
+facts:
+  - claim: "Stored for 1 year at 25°C, a lithium-ion battery at 40% charge keeps about 96% (loses 4%); at 100% charge it keeps about 80% (loses 20%)"
+    source: "https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries"
+    checked: 2026-12-29
+    estimate: true
+  - claim: "Stored for 1 year at 40°C and 100% charge, it keeps about 65% (loses 35%)"
+    source: "https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries"
+    checked: 2026-12-29
+    estimate: true
+  - claim: "Charging must stop when a lithium-ion battery is full, so a phone left plugged in overnight does not overcharge"
+    source: "https://batteryuniversity.com/article/bu-409-charging-lithium-ion"
+    checked: 2026-12-29
+  - claim: "Do not cover a phone with a pillow or blanket while it charges; keep it ventilated"
+    source: "https://support.apple.com/guide/iphone/important-safety-information-iph301fc905/ios"
+    checked: 2026-12-29
+  - claim: "Some cases trap heat while charging; if the phone gets hot, take the case off"
+    source: "https://www.apple.com/batteries/maximizing-performance/"
+    checked: 2026-12-29
+  - claim: "Samsung: Settings > Battery > Battery protection > Maximum stops charging at 80%"
+    source: "https://www.samsung.com/sg/support/mobile-devices/galaxy-battery-protection-feature-in-one-ui-6-1/"
+    checked: 2026-12-29
+  - claim: "Pixel 6a and later: Settings > Battery > Battery health > Charging optimization > Limit to 80%"
+    source: "https://support.google.com/pixelphone/answer/6090612?hl=en"
+    checked: 2026-12-29
+  - claim: "iPhone 15 and later: Settings > Battery > Charging, then a charge limit from 80%"
+    source: "https://support.apple.com/en-us/108055"
+    checked: 2026-12-29
 scenes:
   - visual: {type: scene, file: battery-year-en}
+    take: 6
     lines:
-      - {say: "These two batteries were exactly the same.", show: "These two batteries were exactly the same."}
-      - {say: "One year later, this one had lost just four percent.", show: "1 year later, this one had lost just 4%.", beat: 0.28}
-      - {say: "And this one? Twenty percent!", show: "And this one? 20%!"}
+      - {say: "This battery lost twenty percent in just one year!", show: "This battery lost 20% in just 1 year!"}
+      - {say: "Its identical twin? Only four percent!", show: "Its identical twin? Only 4%!"}
   - visual: {type: scene, file: battery-difference-en}
+    take: 2
     lines:
-      - {say: "The reason? Just the charge.", show: "The reason? Just the charge."}
-      - {say: "This one was kept at forty percent, and this one, at a full hundred.", show: "This one was kept at 40%, and this one, at a full 100%."}
+      - {say: "The difference? How full they were kept.", show: "The difference? How full they were kept."}
+      - {say: "This one stayed at forty percent. This one, at a hundred percent.", show: "This one stayed at 40%. This one, at 100%."}
   - visual: {type: scene, file: battery-heat-en}
+    enter: {type: iris, at: [810, 690]}
+    take: 1
     lines:
-      - {say: "And at forty degrees Celsius,", show: "And at 40°C,"}
+      - {say: "At forty degrees Celsius,", show: "At 40°C,"}
       - {say: "the loss jumps to thirty-five percent!", show: "the loss jumps to 35%!"}
   - visual: {type: scene, file: night-charging-en}
+    enter: {type: iris, at: [420, 800]}
+    take: 4
     lines:
-      - {say: "Now think about your phone, charging all night. It won't overcharge,", show: "Now think about your phone, charging all night. It won't overcharge,"}
+      - {say: "Charging your phone all night? It won't overcharge,", show: "Charging your phone all night? It won't overcharge,"}
       - {say: "but it can sit at a hundred percent for hours.", show: "but it can sit at 100% for hours."}
   - visual: {type: scene, file: pillow-trap-en}
+    enter: {type: pan}
+    take: 4
     lines:
-      - {say: "Slide it under a pillow, and the heat gets trapped too.", show: "Slide it under a pillow, and the heat gets trapped too."}
+      - {say: "And under your pillow, the heat has nowhere to go.", show: "And under your pillow, the heat has nowhere to go."}
   - visual: {type: scene, file: remove-cover-en}
+    enter: {type: iris, at: [684, 1119]}
+    take: 4
     lines:
-      - {say: "So what should you do?", show: "So what should you do?", beat: 0.24}
-      - {say: "First, if your phone feels hot, take the case off.", show: "First, if your phone feels hot, take the case off."}
+      - {say: "Two easy fixes. If your phone feels hot, take the case off.", show: "Two easy fixes. If your phone feels hot, take the case off."}
   - visual: {type: scene, file: limit-80-en}
+    enter: {type: grow, at: [372, 442, 336, 686]}
+    take: 1
     lines:
-      - {say: "Second, go to settings, and set an eighty percent limit.", show: "Second, go to Settings, and set an 80% limit."}
-      - {say: "The steps are on screen, so take a screenshot.", show: "The steps are on screen, so take a screenshot."}
+      - {say: "Then, in Settings, turn on the eighty percent limit.", show: "Then, in Settings, turn on the 80% limit."}
+      - {say: "Take a screenshot!", show: "Take a screenshot!"}
   - visual: {type: scene, file: comment-model-en}
+    enter: {type: iris, at: [910, 987]}
+    take: 2
     lines:
-      - {say: "So, does your phone have this limit?", show: "So, does your phone have this limit?"}
-      - {say: "Tell me your model in the comments.", show: "Tell me your model in the comments."}
+      - {say: "Does your phone have this limit?", show: "Does your phone have this limit?"}
+      - {say: "Tell me your model in the comments!", show: "Tell me your model in the comments!"}

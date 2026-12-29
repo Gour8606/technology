@@ -12,6 +12,8 @@ WebM (VP9/Opus) is the default at the user's request; pass `--format mp4` for MP
 
 On a new machine, run `./setup.sh` first.
 
+Run heavy steps (`takes`, `preview`, `qa`, `render`) one after another, never at the same time, and keep `WORKERS = 1` in shorts.py: the user asked for this after eight parallel workers filled the memory and froze the computer.
+
 ## Writing scripts
 - Aim for 25-40 s: hook in the first line, one idea, a question at the end.
 - Each line has `say` (what the voice reads) and `show` (the caption in Hindi script).
@@ -29,6 +31,9 @@ On a new machine, run `./setup.sh` first.
 - Scenes must flow into each other, not look stitched (the user asked for this). Plan the story so one object carries over, and set `enter:` on the scene: `{type: iris, at: [x, y]}` opens around the shared object, `{type: grow, at: [x, y, w, h]}` flies into a rectangle such as a phone screen, `{type: pan}` slides across, and the default is a dissolve (best when both drawings share a layout). In the new drawing, start the shared object where the old one left it with `data-move`, `data-size` and `data-turn`. Link the narration too ("तो क्या करें?", "और...").
 - Look at the contact sheet `qa` makes (`out/<slug>-sheet.png`) before showing the user a preview.
 - Sound: `data-sfx="KIND,WHEN"` plays thud, chime, pop or tick. Do not use whooshes: the user disliked the transition sounds. Music is generated from the title (so each video differs) and dips under the voice; `music: false` turns it off. `caption_font: Baloo 2` is a rounder alternative to Poppins.
+
+## English versions
+Set `language: en` in `scripts/<slug>-english.yaml` and copy each drawing to `<name>-en.svg` with English text. Write it as natural spoken English, not a translation. Use `pace: 4.4` and `pause: 1.12` (the user found 4.9 with 1.0 too fast), and move the timed movements to the English words. Quote a title that contains a colon.
 
 ## Voices
 Default is `supertonic-M1` (set `voice:` in a script to change it; M1-M5 and F1-F5 are installed). Its OpenRAIL licence allows monetised videos but requires saying the content is machine-generated, so every upload description must include: "इस वीडियो की आवाज़ AI से बनाई गई है।"

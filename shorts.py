@@ -38,6 +38,7 @@ PAUSES = {",": 0.04, "।": 0.18, ".": 0.18, "!": 0.18, "?": 0.22}  # added afte
 CAPTION_Y = 1270          # above the area covered by the Shorts/Reels buttons
 CAPTION_WIDTH = 800       # centred, with its outline, this ends left of x=950 (YouTube's buttons)
 LOUDNESS, PEAK = -14.0, -1.5  # LUFS, dBTP
+WORKERS = 1  # the user wants one process at a time, so the computer stays usable
 TRANSITION, LEAD = 0.75, 0.3  # seconds a scene change takes, and how much of it comes before the new scene's start
 ENTERS = {"dissolve": 0, "iris": 2, "grow": 4, "pan": 0}  # how a scene can take over -> numbers in `at`
 JOB = {}  # set in each worker
@@ -935,7 +936,7 @@ def render(doc, name, preview, fmt):
     if fmt == "webm":
         codec = ["-c:v", "libvpx-vp9", "-crf", "24", "-b:v", "0", "-deadline", "good",
                  "-cpu-used", "5" if preview else "3", "-row-mt", "1", "-tile-columns", "2",
-                 "-threads", "8", "-c:a", "libopus", "-b:a", "128k"]
+                 "-threads", "4", "-c:a", "libopus", "-b:a", "128k"]
     else:
         codec = ["-c:v", "libx264", "-preset", "veryfast" if preview else "medium", "-crf", "19",
                  "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
@@ -945,10 +946,9 @@ def render(doc, name, preview, fmt):
                # Convert to BT.709 and label it: YouTube assumes BT.709 when the label is missing.
                "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
                "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", *codec, str(partial)]
-    workers = min(8, max(1, (os.cpu_count() or 2) // 2))  # 14 and 20 were no faster: encoding is the limit
     encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
     try:
-        with mp.get_context("spawn").Pool(workers, init_worker, (job,)) as pool:
+        with mp.get_context("spawn").Pool(WORKERS, init_worker, (job,)) as pool:
             for frame in pool.imap(draw_frame, range(math.ceil(total * FPS)), chunksize=4):
                 encoder.stdin.write(frame)
     finally:
@@ -962,6 +962,7 @@ def render(doc, name, preview, fmt):
 
 
 def main():
+    os.nice(15)  # let the user's own programs go first
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["check", "takes", "preview", "qa", "render"])
     parser.add_argument("script")

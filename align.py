@@ -21,7 +21,7 @@ def available():
 def model():
     import onnxruntime
     options = onnxruntime.SessionOptions()
-    options.intra_op_num_threads = 8
+    options.intra_op_num_threads = 4
     vocabulary = json.loads((FOLDER / "vocab.json").read_text(encoding="utf-8"))
     return onnxruntime.InferenceSession(str(FOLDER / "onnx/model_quantized.onnx"), options), vocabulary
 
