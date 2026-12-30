@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import wave
 from pathlib import Path
@@ -88,9 +89,24 @@ def conformer(files):
     return [model.recognize(np.pad(read(f), 16000), sample_rate=16000) for f in files]
 
 
+def wait_for_memory(gigabytes, minutes=10):
+    """Whisper needs about 4 GB. Loading it on a full computer made the system close the user's browser."""
+    for waited in range(minutes * 6 + 1):
+        free = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) / 1024 ** 2
+        if free >= gigabytes:
+            return
+        if not waited:
+            print(f"Waiting for memory: {free:.1f} GB free, {gigabytes} GB needed", file=sys.stderr)
+        time.sleep(10)
+    sys.exit(f"Not enough free memory for Whisper ({free:.1f} GB, needs {gigabytes} GB). Close some programs and run again.")
+
+
 def whisper(files, language):
+    wait_for_memory(8)
     result = subprocess.run([str(ROOT / ".venv-asr/bin/python"), str(ROOT / "whisper_listen.py"), language, *files],
                             stdout=subprocess.PIPE, text=True)
+    if result.returncode < 0:
+        sys.exit(f"Whisper was stopped by signal {-result.returncode}, probably because memory ran low. Close some programs and run again.")
     if result.returncode:
         sys.exit("Whisper failed. Run ./setup.sh")
     return json.loads(result.stdout)
@@ -123,7 +139,8 @@ def check(doc, takes, only=None):
             return sorted(mine, key=lambda r: (-len(r["heard"]), bool(r["lost"]), not r["fits"], r["error"], r["take"]))
 
         if hindi:
-            listen("IndicConformer", rows, conformer)
+            with mp.get_context("spawn").Pool(1) as pool:  # its own process, so its memory is free before Whisper starts
+                listen("IndicConformer", rows, lambda files: pool.apply(conformer, (files,)))
         finalists = [r for n in scenes for r in ranked(n)[:4]] if hindi else rows
         listen("Whisper", finalists, lambda files: whisper(files, "hi" if hindi else "en"))
         for n in scenes:

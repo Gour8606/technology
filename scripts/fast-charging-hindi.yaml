@@ -1,5 +1,5 @@
 title: "फ़ास्ट चार्जर से बैटरी ख़राब होती है? 500 साइकिल का टेस्ट ⚡"
-status: draft
+status: approved
 voice: supertonic-M1
 accent: "#FFD34D"
 speed: 0.97
@@ -26,25 +26,38 @@ facts:
     checked: 2026-12-29
 scenes:
   - visual: {type: scene, file: fast-warning}
+    take: 1
     lines:
       - {say: "फ़ास्ट चार्जर मत लगाओ, बैटरी ख़राब हो जाएगी!", show: "फ़ास्ट चार्जर मत लगाओ, बैटरी ख़राब हो जाएगी!"}
       - {say: "ये तो आपने भी सुना होगा। पर सच क्या है?", show: "ये तो आपने भी सुना होगा। पर सच क्या है?"}
   - visual: {type: scene, file: fast-six-phones}
+    enter: {type: iris, at: [790, 850]}
+    take: 1
     lines:
       - {say: "एचटीएक्स स्टूडियो ने छह आईफ़ोन लिए। तीन फ़ास्ट चार्जर पर, तीन धीमे पर।", show: "HTX Studio ने 6 iPhone लिए। 3 फ़ास्ट चार्जर पर, 3 धीमे पर।"}
   - visual: {type: scene, file: fast-equal}
+    enter: {type: pan}
+    take: 4
     lines:
       - {say: "पाँच सौ साइकिल बाद, फ़ास्ट वाली बैटरियाँ करीब बारह परसेंट कमज़ोर हुईं।", show: "500 साइकिल बाद, फ़ास्ट वाली बैटरियाँ करीब 12% कमज़ोर हुईं।"}
       - {say: "और धीमे वाली? वो भी करीब बारह परसेंट!", show: "और धीमे वाली? वो भी करीब 12%!"}
   - visual: {type: scene, file: fast-android}
+    enter: {type: iris, at: [540, 520]}
+    take: 3
     lines:
       - {say: "एक सौ बीस वॉट वाले एंड्रॉयड फ़ोन में भी, लगभग यही कहानी।", show: "120W वाले Android फ़ोन में भी, लगभग यही कहानी।"}
   - visual: {type: scene, file: fast-middle}
+    enter: {type: grow, at: [160, 490, 250, 480]}
+    take: 1
     lines:
       - {say: "असली फ़र्क यहाँ दिखा। जो आईफ़ोन तीस से अस्सी परसेंट के बीच रहे, वो करीब आठ परसेंट ही कमज़ोर हुए।", show: "असली फ़र्क यहाँ दिखा। जो iPhone 30 से 80% के बीच रहे, वो करीब 8% ही कमज़ोर हुए।"}
   - visual: {type: scene, file: fast-relax}
+    enter: {type: pan}
+    take: 1
     lines:
       - {say: "टेस्ट छोटा था, पर फ़ास्ट चार्जिंग से डरने की वजह इसमें नहीं दिखी।", show: "टेस्ट छोटा था, पर फ़ास्ट चार्जिंग से डरने की वजह इसमें नहीं दिखी।"}
   - visual: {type: scene, file: fast-family}
+    enter: {type: iris, at: [835, 1060]}
+    take: 1
     lines:
       - {say: "आपके घर में फ़ास्ट चार्जर से कौन मना करता है? कमेंट में बताइए।", show: "आपके घर में फ़ास्ट चार्जर से कौन मना करता है? कमेंट में बताइए।"}

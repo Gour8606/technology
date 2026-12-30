@@ -1,5 +1,5 @@
 title: "Fast or slow charging: which wears out your battery? ⚡"
-status: draft
+status: approved
 language: en
 voice: supertonic-M1
 accent: "#FFD34D"
@@ -27,24 +27,37 @@ facts:
     checked: 2026-12-29
 scenes:
   - visual: {type: scene, file: bet-start}
+    take: 1
     lines:
       - {say: "HTX Studio put three iPhones on fast chargers, and three on slow ones.", show: "HTX Studio put 3 iPhones on fast chargers, and 3 on slow ones."}
       - {say: "Five hundred cycles later, which batteries wore out more?", show: "500 cycles later, which batteries wore out more?"}
   - visual: {type: scene, file: bet-tie}
+    enter: {type: pan}
+    take: 1
     lines:
       - {say: "It's basically a tie! Fast lost about twelve percent. Slow? Also about twelve percent.", show: "It's basically a tie! Fast lost about 12%. Slow? Also about 12%."}
   - visual: {type: scene, file: bet-android}
+    enter: {type: iris, at: [540, 800]}
+    take: 1
     lines:
       - {say: "Even at a hundred and twenty watts, Android phones barely showed a gap.", show: "Even at 120W, Android phones barely showed a gap."}
   - visual: {type: scene, file: bet-middle}
+    enter: {type: pan}
+    take: 1
     lines:
       - {say: "So what did help? Staying between thirty and eighty percent. Those iPhones lost only about eight percent.", show: "So what did help? Staying between 30 and 80%. Those iPhones lost only about 8%."}
   - visual: {type: scene, file: bet-tradeoff}
+    enter: {type: iris, at: [510, 620]}
+    take: 1
     lines:
       - {say: "But that means never using a full charge. The testers' advice? Don't overthink it.", show: "But that means never using a full charge. The testers' advice? Don't overthink it."}
   - visual: {type: scene, file: bet-small}
+    enter: {type: iris, at: [540, 790]}
+    take: 1
     lines:
       - {say: "It was a small test, so your phone may differ.", show: "It was a small test, so your phone may differ."}
   - visual: {type: scene, file: bet-question}
+    enter: {type: iris, at: [790, 850]}
+    take: 1
     lines:
       - {say: "Would you give up a full charge to save four points? Tell me in the comments!", show: "Would you give up a full charge to save 4 points? Tell me in the comments!"}

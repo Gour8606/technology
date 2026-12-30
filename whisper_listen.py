@@ -21,7 +21,7 @@ if language == "hi":  # write numbers and English words as they sound, like the 
 
 
 def spoken(text):
-    """English: write 0-100, % and ° as they sound, like the script's `say`."""
+    """English: write 0-999, % and ° as they sound, like the script's `say`."""
     ones = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
             "seventeen eighteen nineteen").split()
     tens = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -32,7 +32,12 @@ def spoken(text):
             return ones[n]
         if n < 100:
             return tens[n // 10 - 2] + (f"-{ones[n % 10]}" if n % 10 else "")
-        return "hundred" if n == 100 else match[0]
+        if n == 100:
+            return "hundred"
+        if n < 1000:
+            rest = word(re.match(r"\d+", str(n % 100))) if n % 100 else ""
+            return ("a" if n < 200 else ones[n // 100]) + " hundred" + (f" and {rest}" if rest else "")
+        return match[0]
     text = text.replace("%", " percent").replace("°C", " degrees Celsius")
     return re.sub(r"(?<![\d.,])\d+(?![\d]|[.,]\d)", word, text)
 

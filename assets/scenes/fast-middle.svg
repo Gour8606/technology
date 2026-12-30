@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<rect width="1080" height="1920" fill="#4A2A86"/><circle data-bob="35,3.4" cx="270" cy="760" r="430" fill="#5A369E"/>
+<clipPath id="g"><rect x="150" y="430.0" width="230" height="660" rx="44"/></clipPath>
+<rect x="210" y="378.0" width="110" height="50" rx="14" fill="#E8ECF8"/><rect x="128" y="408.0" width="274" height="704" rx="64" fill="#E8ECF8"/><rect x="150" y="430.0" width="230" height="660" rx="44" fill="#241447"/>
+<g clip-path="url(#g)"><rect x="150" y="430.0" width="230" height="660" fill="#2BE0B0" data-level="30,80,0+2.3,1.2" data-ease="smooth"/>
+</g>
+<g data-in="0+2.55,left"><path d="M120 892.0H415" stroke="#FFD34D" stroke-width="10" stroke-dasharray="24 14"/><text x="432" y="914.0" font-family="Poppins" font-weight="800" text-anchor="start" font-size="66" fill="#FFD34D" >30%</text></g>
+<g data-in="0+3.15,left"><path d="M120 562.0H415" stroke="#FFD34D" stroke-width="10" stroke-dasharray="24 14"/><text x="432" y="584.0" font-family="Poppins" font-weight="800" text-anchor="start" font-size="66" fill="#FFD34D" >80%</text></g>
+<g data-in="0+0.2,pop" data-at="540 225" ><rect x="240.0" y="165.0" width="600" height="120" rx="60.0" fill="#FFD34D"/><text x="540" y="247.4" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="64" fill="#0B0F1E" >असली फ़र्क यहाँ</text></g>
+<g data-in="0+4.1,fade"><text x="768" y="480" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="42" fill="#fff" >कितनी क्षमता घटी</text><path d="M600 1010H936" stroke="#E8ECF8" stroke-width="8" stroke-linecap="round"/></g>
+<g data-in="0+4.2,fade"><rect x="622" y="674" width="125" height="336" rx="18" fill="#FF8A5C" data-level="0,100,0+4.2,0.5"/><text x="684" y="654" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="64" fill="#fff" >-12%</text><text x="684" y="1064" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="40" fill="#fff" >फ़ास्ट</text></g>
+<g data-in="0+5.5,fade"><rect x="790" y="786" width="125" height="224" rx="18" fill="#2BE0B0" data-level="0,100,0+5.5,0.5" data-ease="spring"/><text x="852" y="766" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="64" fill="#2BE0B0" >-8%</text><text x="852" y="1064" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="36" fill="#2BE0B0" >30–80%</text></g>
+<g data-sfx="tick,0+2.55"/><g data-sfx="tick,0+3.15"/><g data-sfx="chime,0+5.6"/>
+<text x="540" y="1412" font-family="Poppins" font-weight="800" text-anchor="middle" font-size="36" fill="#fff" opacity=".92">टेस्ट: HTX Studio · 3 iPhone 12, 500 साइकिल</text>
+</svg>
